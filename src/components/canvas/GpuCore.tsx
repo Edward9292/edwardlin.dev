@@ -58,10 +58,11 @@ void main() {
     float theta = 3.14159265 * (1.0 + sqrt(5.0)) * i;
     vec3 dir = vec3(cos(theta) * sin(phi), cos(phi), sin(theta) * sin(phi));
     float n = noise(dir * 2.2 + vec3(0.0, uTime * 0.35, 0.0));
-    float n2 = noise(dir * 5.0 - uTime * 0.2);
-    p = dir * (1.0 + 0.3 * n + 0.06 * n2);
+    // One noise lookup per point; a fixed random size stands in for the second one.
+    float n2 = rnd(uint(gl_VertexID) * 7u + 3u);
+    p = dir * (1.0 + 0.3 * n + 0.04 * n2);
     col = mix(CYAN, MAGENTA, smoothstep(0.35, 0.75, n));
-    size = 1.4 + 2.0 * n2;
+    size = 1.5 + 1.8 * n2;
   } else {
     // Three tilted orbit rings.
     float j = id - uSphereCount;
@@ -153,9 +154,12 @@ function isTouchDevice() {
 export function GpuCore({
   className,
   variant = "home",
+  fallback,
 }: {
   className?: string;
   variant?: CoreVariant;
+  /** Shown instead if WebGL2 isn't available. */
+  fallback?: React.ReactNode;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pointer = useRef({ x: 0, y: 0, active: 0 });
@@ -208,8 +212,8 @@ export function GpuCore({
     }
 
     // Touch screens get far fewer points, slightly bigger so the shape still reads.
-    const sphereCount = lite ? 3200 : 22000;
-    const ringCount = lite ? 1200 : 6000;
+    const sphereCount = lite ? 3200 : 14000;
+    const ringCount = lite ? 1200 : 4000;
     const total = sphereCount + ringCount;
     const sizeScale = lite ? 1.35 : 1.0;
 
@@ -292,9 +296,9 @@ export function GpuCore({
         gl.deleteProgram(program);
       },
     };
-  }, lite ? { maxDpr: 1, maxFps: 30 } : { maxDpr: 1.5 });
+  }, lite ? { maxDpr: 1, maxFps: 30 } : { maxDpr: 1.25, maxFps: 60 });
 
-  if (!supported) return null;
+  if (!supported) return <>{fallback ?? null}</>;
 
   return (
     <canvas

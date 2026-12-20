@@ -150,7 +150,7 @@ export function Hero() {
 
       {/* Scene caption */}
       <div className="pointer-events-none absolute bottom-8 left-6 hidden font-mono text-xs text-white/30 md:block">
-        {"// ~28k points on your GPU · move your mouse"}
+        {"// ~18k points on your GPU · move your mouse"}
       </div>
 
       {/* Scroll indicator */}

@@ -36,7 +36,7 @@ export function Navigation() {
       className={cn(
         "fixed top-0 left-0 right-0 z-[100] transition-all duration-300",
         scrolled
-          ? "border-b border-white/5 bg-bg/80 backdrop-blur-xl"
+          ? "border-b border-white/5 bg-bg/95 md:bg-bg/80 md:backdrop-blur-xl"
           : "bg-transparent"
       )}
     >
@@ -100,7 +100,7 @@ export function Navigation() {
           initial={{ opacity: 0, height: 0 }}
           animate={{ opacity: 1, height: "auto" }}
           exit={{ opacity: 0, height: 0 }}
-          className="border-t border-white/5 bg-bg/95 backdrop-blur-xl md:hidden"
+          className="border-t border-white/5 bg-bg/95 md:hidden"
         >
           <div className="flex flex-col gap-4 px-6 py-6">
             {navLinks.map((link, i) => (
