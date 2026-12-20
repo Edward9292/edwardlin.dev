@@ -7,10 +7,9 @@ import { cn } from "@/lib/utils";
 import { INITIALS, RESUME_URL } from "@/data/config";
 
 const navLinks = [
-  { label: "About",      href: "#about" },
-  { label: "Experience", href: "#experience" },
+  { label: "Lab",        href: "#lab" },
   { label: "Projects",   href: "#projects" },
-  { label: "Skills",     href: "#skills" },
+  { label: "Resume",     href: "#resume" },
   { label: "Hobbies",    href: "#hobbies" },
   { label: "Contact",    href: "#contact" },
 ];

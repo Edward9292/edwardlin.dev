@@ -2,12 +2,19 @@
 
 import { useEffect, useState } from "react";
 import { motion, useSpring } from "framer-motion";
+import dynamic from "next/dynamic";
 import { GlitchText } from "@/components/ui/GlitchText";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { useMousePosition } from "@/hooks/useMousePosition";
 import { useParallax } from "@/hooks/useParallax";
 import { staggerContainer, staggerItem } from "@/lib/motionVariants";
 import { NAME_DISPLAY, HERO_LABEL, HERO_DESCRIPTION, HERO_TYPING_STRINGS } from "@/data/config";
+
+// The 3D core is WebGL, so it only renders in the browser.
+const GpuCore = dynamic(
+  () => import("@/components/canvas/GpuCore").then((m) => m.GpuCore),
+  { ssr: false }
+);
 
 function useTypingEffect(strings: string[], speed = 80, pause = 2000) {
   const [text, setText] = useState("");
@@ -68,7 +75,16 @@ export function Hero() {
       {/* Dot grid layer (parallax layer 1) */}
       <motion.div
         style={{ x: layer1.x, y: layer1.y }}
-        className="pointer-events-none absolute inset-[-5%] dot-grid opacity-40"
+        className="pointer-events-none absolute inset-[-5%] dot-grid opacity-20"
+      />
+
+      {/* Real-time GPU scene */}
+      <GpuCore />
+
+      {/* Keep the text readable over the scene */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{ background: "radial-gradient(ellipse 45% 35% at 50% 50%, rgba(10,10,15,0.75) 0%, transparent 100%)" }}
       />
 
       {/* Text block (parallax layer 3 — counter-move) */}
@@ -120,11 +136,11 @@ export function Hero() {
           >
             <MagneticButton>
               <a
-                href="#projects"
+                href="#lab"
                 className="group relative inline-flex items-center gap-2 overflow-hidden rounded-lg border border-cyan/40 bg-cyan/10 px-6 py-3 font-mono text-sm text-cyan transition-all hover:border-cyan/80 hover:bg-cyan/20 hover:shadow-neon-cyan"
                 data-interactive
               >
-                View Projects
+                Play in the Lab
                 <span className="transition-transform group-hover:translate-x-1">→</span>
               </a>
             </MagneticButton>
@@ -141,6 +157,11 @@ export function Hero() {
           </motion.div>
         </motion.div>
       </motion.div>
+
+      {/* Scene caption */}
+      <div className="pointer-events-none absolute bottom-8 left-6 hidden font-mono text-xs text-white/30 md:block">
+        {"// ~33k points · raw WebGL2 · move your mouse"}
+      </div>
 
       {/* Scroll indicator */}
       <motion.div

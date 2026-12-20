@@ -1,25 +1,19 @@
 import { Hero } from "@/components/sections/Hero";
-import { About } from "@/components/sections/About";
-import { Timeline } from "@/components/sections/Timeline";
+import { Lab } from "@/components/sections/Lab";
 import { Projects } from "@/components/sections/Projects";
-import { Skills } from "@/components/sections/Skills";
+import { Resume } from "@/components/sections/Resume";
 import { Hobbies } from "@/components/sections/Hobbies";
 import { Footer } from "@/components/sections/Footer";
-import { ParticleCanvas } from "@/components/canvas/ParticleCanvas";
 import { SHOW_HOBBIES } from "@/data/config";
 
 export default function Home() {
   return (
     <main className="relative">
-      {/* Fixed particle canvas behind everything */}
-      <ParticleCanvas />
-
       <div className="relative z-10">
         <Hero />
-        <About />
-        <Timeline />
+        <Lab />
         <Projects />
-        <Skills />
+        <Resume />
         {SHOW_HOBBIES && <Hobbies />}
         <Footer />
       </div>
