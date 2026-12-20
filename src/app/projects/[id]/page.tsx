@@ -48,7 +48,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
 
   return (
     <main className="relative">
-      <SiteBackground />
+      <SiteBackground variant="page" />
 
       <div className="relative z-10 mx-auto max-w-4xl px-6 pb-24 pt-32">
         <Link

@@ -22,6 +22,8 @@ export interface GLScene {
 interface Options {
   /** Cap on devicePixelRatio, to keep fill-rate sane on 3x phones. */
   maxDpr?: number;
+  /** Cap on frames per second (0 = no cap). Lower caps save battery and heat on phones. */
+  maxFps?: number;
 }
 
 /**
@@ -32,7 +34,7 @@ interface Options {
 export function useWebGL2<S extends GLScene>(
   canvasRef: RefObject<HTMLCanvasElement>,
   create: (gl: WebGL2RenderingContext) => S | null,
-  { maxDpr = 1.5 }: Options = {}
+  { maxDpr = 1.5, maxFps = 0 }: Options = {}
 ) {
   const sceneRef = useRef<S | null>(null);
   const createRef = useRef(create);
@@ -90,8 +92,15 @@ export function useWebGL2<S extends GLScene>(
     let last = performance.now();
     let time = 0;
 
+    const minFrameMs = maxFps > 0 ? 1000 / maxFps : 0;
+
     const tick = (now: number) => {
       raf = 0;
+      // Skip this display frame if it comes sooner than the fps cap allows.
+      if (minFrameMs && now - last < minFrameMs - 2 && !reduceMotion) {
+        if (visible && !document.hidden) raf = requestAnimationFrame(tick);
+        return;
+      }
       const dt = Math.min((now - last) / 1000, 0.1);
       last = now;
       if (!reduceMotion) time += dt;
@@ -135,7 +144,7 @@ export function useWebGL2<S extends GLScene>(
       sceneRef.current = null;
       renderRef.current = () => {};
     };
-  }, [canvasRef, maxDpr]);
+  }, [canvasRef, maxDpr, maxFps]);
 
   /** Ask for a redraw (needed when motion is reduced and something changed). */
   const requestRender = () => renderRef.current();
