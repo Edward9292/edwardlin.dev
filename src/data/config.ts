@@ -41,10 +41,6 @@ export const ABOUT_HIGHLIGHTS = [
   { label: "Open to Relocate",      icon: "◈", accent: "magenta" },
 ] as const;
 
-// ─── Lab Section ──────────────────────────────────────────────────────────────
-export const LAB_INTRO =
-  "I spent close to three years building a GPU rendering engine from scratch, and now I work on the software behind Google’s TPUs. So instead of describing that, here are two things running on your GPU right now, written in raw WebGL2 with no 3D library.";
-
 // ─── Resume Section ───────────────────────────────────────────────────────────
 export const RESUME_SUMMARY =
   "Software engineer on Google’s TPU ASIC-SW team. Before that, close to three years building a GPU rendering engine from scratch at DAS Inc., and a year interning at Oracle. BSc in Computer Science from the University of Toronto.";

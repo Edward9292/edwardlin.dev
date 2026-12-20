@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { useRouter } from "next/navigation";
 import { useTilt } from "@/hooks/useTilt";
 import { NeonBorder } from "@/components/ui/NeonBorder";
 import { Project } from "@/data/projects";
@@ -14,6 +15,8 @@ interface ProjectCardProps {
 export function ProjectCard({ project, index }: ProjectCardProps) {
   const { ref, rotateX, rotateY, glareX, glareY, onMouseMove, onMouseLeave } =
     useTilt(8);
+  const router = useRouter();
+  const detailHref = `/projects/${project.id}`;
 
   return (
     <motion.div
@@ -29,10 +32,17 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
         onMouseMove={onMouseMove}
         onMouseLeave={onMouseLeave}
         className="relative h-full"
-        onClick={() => {
-          const url = project.githubUrl ?? project.liveUrl;
-          if (url) window.open(url, "_blank", "noopener,noreferrer");
+        onClick={() => router.push(detailHref)}
+        onMouseEnter={() => router.prefetch(detailHref)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            router.push(detailHref);
+          }
         }}
+        role="link"
+        tabIndex={0}
+        aria-label={`${project.title}: open project page`}
         data-interactive
       >
         <NeonBorder
@@ -94,12 +104,13 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
           </div>
 
           {/* Links */}
-          <div className="flex gap-4">
+          <div className="flex items-center gap-4">
             {project.githubUrl && (
               <a
                 href={project.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
                 className="font-mono text-xs text-white/40 transition-colors hover:text-white"
                 data-interactive
               >
@@ -111,6 +122,7 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
                 className={cn(
                   "font-mono text-xs transition-colors",
                   project.accentColor === "magenta"
@@ -122,6 +134,14 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
                 Live ↗
               </a>
             )}
+            <span
+              className={cn(
+                "ml-auto font-mono text-xs",
+                project.accentColor === "magenta" ? "text-magenta/70" : "text-cyan/70"
+              )}
+            >
+              Details →
+            </span>
           </div>
         </NeonBorder>
       </motion.div>

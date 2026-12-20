@@ -16,7 +16,7 @@ export function Resume() {
     <section id="resume" className="relative px-6 py-24 md:py-32">
       <div className="mx-auto max-w-6xl">
         <SectionReveal>
-          <span className="font-mono text-sm tracking-[0.3em] text-cyan/70">03. RESUME</span>
+          <span className="font-mono text-sm tracking-[0.3em] text-cyan/70">02. RESUME</span>
           <h2 className="mt-3 text-4xl font-bold text-white md:text-5xl">
             The Résumé, in{" "}
             <span className="text-magenta glow-magenta">One Screen</span>

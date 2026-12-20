@@ -13,6 +13,8 @@ uniform float uAspect;
 uniform float uSphereCount;
 uniform float uRingCount;
 uniform float uPixelRatio;
+uniform vec2 uOffset;   // clip-space shift, so the core can slide aside on scroll
+uniform vec3 uPointer;  // xy in clip space, z = 1 while the mouse is over the page
 
 out vec3 vColor;
 out float vAlpha;
@@ -77,10 +79,22 @@ void main() {
   p = rotX(uRot.y) * rotY(uRot.x) * p;
   p.z -= 4.8;
 
-  gl_Position = project(p, uAspect);
-  gl_PointSize = size * uPixelRatio * (4.8 / -p.z);
-  vColor = col;
-  vAlpha = clamp(1.5 - (-p.z - 3.4) * 0.55, 0.12, 1.0);
+  vec4 clip = project(p, uAspect);
+  clip.xy += uOffset * clip.w;
+
+  // Points scatter away from the mouse and light up near it.
+  vec2 ndc = clip.xy / clip.w;
+  vec2 toPoint = ndc - uPointer.xy;
+  toPoint.x *= uAspect;
+  float falloff = exp(-dot(toPoint, toPoint) * 10.0) * uPointer.z;
+  vec2 push = normalize(toPoint + 1e-5) * falloff * 0.14;
+  push.x /= uAspect;
+  clip.xy += push * clip.w;
+
+  gl_Position = clip;
+  gl_PointSize = size * uPixelRatio * (4.8 / -p.z) * (1.0 + falloff * 1.2);
+  vColor = mix(col, vec3(1.0), falloff * 0.5);
+  vAlpha = clamp(1.5 - (-p.z - 3.4) * 0.55, 0.12, 1.0) * (1.0 + falloff);
 }
 `;
 
@@ -106,20 +120,36 @@ interface CoreScene extends GLScene {
 }
 
 /**
- * Hero background: a noise-displaced sphere of points with orbit rings,
- * drawn from gl_VertexID alone (no vertex buffers).
+ * Site background: a noise-displaced sphere of points with orbit rings,
+ * drawn from gl_VertexID alone (no vertex buffers). It follows the mouse,
+ * scatters under the cursor, and slides aside and dims as the page scrolls.
  */
 export function GpuCore({ className }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const pointer = useRef({ x: 0, y: 0 });
+  const pointer = useRef({ x: 0, y: 0, active: 0 });
+  const scroll = useRef(0);
 
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
       pointer.current.x = (e.clientX / window.innerWidth) * 2 - 1;
       pointer.current.y = (e.clientY / window.innerHeight) * 2 - 1;
+      pointer.current.active = e.pointerType === "mouse" ? 1 : 0;
     };
+    const onLeave = (e: MouseEvent) => {
+      if (!e.relatedTarget) pointer.current.active = 0;
+    };
+    const onScroll = () => {
+      scroll.current = window.scrollY / Math.max(1, window.innerHeight);
+    };
+    onScroll();
     window.addEventListener("pointermove", onMove, { passive: true });
-    return () => window.removeEventListener("pointermove", onMove);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    document.addEventListener("mouseout", onLeave);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("mouseout", onLeave);
+    };
   }, []);
 
   const { supported } = useWebGL2<CoreScene>(canvasRef, (gl) => {
@@ -143,18 +173,30 @@ export function GpuCore({ className }: { className?: string }) {
       ringCount: gl.getUniformLocation(program, "uRingCount"),
       pixelRatio: gl.getUniformLocation(program, "uPixelRatio"),
       intensity: gl.getUniformLocation(program, "uIntensity"),
+      offset: gl.getUniformLocation(program, "uOffset"),
+      pointer: gl.getUniformLocation(program, "uPointer"),
     };
 
     const rot = { x: 0, y: 0 };
+    const glow = { active: 0, scroll: 0 };
 
     return {
       pointCount: total,
       frame({ time, dt, width, height, dpr }) {
         const targetX = time * 0.08 + pointer.current.x * 0.6;
         const targetY = pointer.current.y * 0.35;
-        const ease = 1 - Math.exp(-dt * 3);
-        rot.x += (targetX - rot.x) * (dt > 0 ? ease : 1);
-        rot.y += (targetY - rot.y) * (dt > 0 ? ease : 1);
+        const ease = dt > 0 ? 1 - Math.exp(-dt * 3) : 1;
+        rot.x += (targetX - rot.x) * ease;
+        rot.y += (targetY - rot.y) * ease;
+        glow.active += (pointer.current.active - glow.active) * ease;
+        glow.scroll += (Math.min(scroll.current, 1.5) - glow.scroll) * ease;
+
+        // Past the hero, slide the core to the right on wide screens and dim it behind the text.
+        const t = Math.min(glow.scroll, 1);
+        const wide = width / height > 1.2;
+        const offsetX = wide ? t * 0.55 : 0;
+        const offsetY = wide ? 0 : t * 0.25;
+        const intensity = 0.55 - t * 0.27;
 
         gl.viewport(0, 0, width, height);
         gl.clearColor(0, 0, 0, 0);
@@ -170,7 +212,9 @@ export function GpuCore({ className }: { className?: string }) {
         gl.uniform1f(u.sphereCount, sphereCount);
         gl.uniform1f(u.ringCount, ringCount);
         gl.uniform1f(u.pixelRatio, dpr);
-        gl.uniform1f(u.intensity, 0.55);
+        gl.uniform1f(u.intensity, intensity);
+        gl.uniform2f(u.offset, offsetX, offsetY);
+        gl.uniform3f(u.pointer, pointer.current.x, -pointer.current.y, glow.active);
         gl.drawArrays(gl.POINTS, 0, total);
       },
       dispose() {
@@ -186,7 +230,7 @@ export function GpuCore({ className }: { className?: string }) {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className={className ?? "pointer-events-none absolute inset-0 h-full w-full"}
+      className={className ?? "pointer-events-none fixed inset-0 h-screen w-full"}
     />
   );
 }

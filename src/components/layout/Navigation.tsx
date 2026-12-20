@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import { usePathname } from "next/navigation";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { cn } from "@/lib/utils";
 import { INITIALS, RESUME_URL } from "@/data/config";
 
 const navLinks = [
-  { label: "Lab",        href: "#lab" },
   { label: "Projects",   href: "#projects" },
   { label: "Resume",     href: "#resume" },
   { label: "Hobbies",    href: "#hobbies" },
@@ -17,6 +17,10 @@ const navLinks = [
 export function Navigation() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const pathname = usePathname();
+  const onHome = pathname === "/";
+  // On project pages, section links go back to the home page.
+  const linkHref = (href: string) => (onHome ? href : `/${href}`);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
@@ -40,7 +44,7 @@ export function Navigation() {
         {/* Logo */}
         <MagneticButton strength={0.3}>
           <a
-            href="#"
+            href={onHome ? "#" : "/"}
             className="font-mono text-lg font-bold text-cyan transition-opacity hover:opacity-80"
             data-interactive
           >
@@ -53,7 +57,7 @@ export function Navigation() {
           {navLinks.map((link, i) => (
             <MagneticButton key={link.href} strength={0.25}>
               <a
-                href={link.href}
+                href={linkHref(link.href)}
                 className="group relative font-mono text-sm text-white/50 transition-colors hover:text-white"
                 data-interactive
               >
@@ -102,7 +106,7 @@ export function Navigation() {
             {navLinks.map((link, i) => (
               <a
                 key={link.href}
-                href={link.href}
+                href={linkHref(link.href)}
                 className="font-mono text-sm text-white/60 transition-colors hover:text-white"
                 onClick={() => setMobileOpen(false)}
               >

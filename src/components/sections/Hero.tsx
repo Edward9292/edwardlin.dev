@@ -2,19 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { motion, useSpring } from "framer-motion";
-import dynamic from "next/dynamic";
 import { GlitchText } from "@/components/ui/GlitchText";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { useMousePosition } from "@/hooks/useMousePosition";
 import { useParallax } from "@/hooks/useParallax";
 import { staggerContainer, staggerItem } from "@/lib/motionVariants";
 import { NAME_DISPLAY, HERO_LABEL, HERO_DESCRIPTION, HERO_TYPING_STRINGS } from "@/data/config";
-
-// The 3D core is WebGL, so it only renders in the browser.
-const GpuCore = dynamic(
-  () => import("@/components/canvas/GpuCore").then((m) => m.GpuCore),
-  { ssr: false }
-);
 
 function useTypingEffect(strings: string[], speed = 80, pause = 2000) {
   const [text, setText] = useState("");
@@ -78,9 +71,6 @@ export function Hero() {
         className="pointer-events-none absolute inset-[-5%] dot-grid opacity-20"
       />
 
-      {/* Real-time GPU scene */}
-      <GpuCore />
-
       {/* Keep the text readable over the scene */}
       <div
         className="pointer-events-none absolute inset-0"
@@ -136,11 +126,11 @@ export function Hero() {
           >
             <MagneticButton>
               <a
-                href="#lab"
+                href="#projects"
                 className="group relative inline-flex items-center gap-2 overflow-hidden rounded-lg border border-cyan/40 bg-cyan/10 px-6 py-3 font-mono text-sm text-cyan transition-all hover:border-cyan/80 hover:bg-cyan/20 hover:shadow-neon-cyan"
                 data-interactive
               >
-                Play in the Lab
+                View Projects
                 <span className="transition-transform group-hover:translate-x-1">→</span>
               </a>
             </MagneticButton>
@@ -160,7 +150,7 @@ export function Hero() {
 
       {/* Scene caption */}
       <div className="pointer-events-none absolute bottom-8 left-6 hidden font-mono text-xs text-white/30 md:block">
-        {"// ~33k points · raw WebGL2 · move your mouse"}
+        {"// ~33k points on your GPU · move your mouse"}
       </div>
 
       {/* Scroll indicator */}
